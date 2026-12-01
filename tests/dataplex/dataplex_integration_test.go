@@ -716,6 +716,13 @@ func setupBigQueryTable(t *testing.T, ctx context.Context, client *bigqueryapi.C
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 1*time.Minute)
 		defer cleanupCancel()
 
+		if createdDataset {
+			if err := dataset.DeleteWithContents(cleanupCtx); err != nil {
+				t.Errorf("Failed to delete dataset %s: %v", datasetName, err)
+			}
+			return
+		}
+
 		// tear down table
 		dropSQL := fmt.Sprintf("drop table %s.%s", datasetName, tableName)
 		dropJob, err := client.Query(dropSQL).Run(cleanupCtx)
