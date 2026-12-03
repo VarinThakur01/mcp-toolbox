@@ -426,7 +426,14 @@ steps:
 
         if grep -qE "$$PATTERN" /workspace/changed_files.txt; then
           echo "Changes detected. Running Dataform tests..."
-          apt-get update && apt-get install -y npm && \
+          NODE_VERSION="v22.23.5"
+          NODE_TARBALL="node-$${NODE_VERSION}-linux-x64.tar.gz"
+          curl -fsSL -o "/tmp/$${NODE_TARBALL}" "https://nodejs.org/dist/$${NODE_VERSION}/$${NODE_TARBALL}" && \
+          echo "c54118104acc524633b5abe106bbf44a53126ec8b4e5fa105cb92b5d7de8a1a1  /tmp/$${NODE_TARBALL}" | sha256sum -c - && \
+          mkdir -p /usr/local/node && \
+          tar -C /usr/local/node --strip-components=1 -xzf "/tmp/$${NODE_TARBALL}" && \
+          rm -f "/tmp/$${NODE_TARBALL}" && \
+          export PATH="/usr/local/node/bin:$$PATH" && \
           npm install -g @dataform/cli && \
           .ci/test_with_coverage.sh \
             "Dataform" \
